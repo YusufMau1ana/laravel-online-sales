@@ -1,32 +1,18 @@
 @extends('layouts.app')
-@section('title', $product->name)
-@section('content')
-<p><a href="{{ route('shop.index') }}">&larr; Kembali ke Katalog</a></p>
-<div class="card">
-<div class="row" style="align-items:flex-start;gap:24px">
-@if($product->image_path)
-<img style="width:280px;max-width:100%;border-radius:8px;border:1px solid #ddd" src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}">
-@endif
-<div style="flex:1">
-<div class="muted">{{ $product->category->name }} • SKU {{ $product->sku }}</div>
+@section('title',$product->name)
+@section('content')<div class="card">
+<div class="checkout-layout">@if($product->image)<img class="thumb" style="height:340px"
+src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}">@else<div class="thumb" style="height:340px">
+</div>@endif<div>
+<div class="muted">{{ $product->category->name }} | {{ $product->sku }}</div>
 <h1>{{ $product->name }}</h1>
-<h2>Rp{{ number_format($product->price, 0, ',', '.') }}</h2>
-<p>{{ $product->description ?: 'Belum ada deskripsi produk.' }}</p>
-<p><strong>Status Stok:</strong> {{ $product->stock > 0 ? $product->stock.' tersedia' : 'Stok habis' }}</p>
+<p>{{ $product->description }}</p>
+<p class="price">Rp{{ number_format($product->price,2,',','.') }}</p>
+<p>Stok tersedia: {{ $product->stock }}</p>@auth @if(auth()->user()->role==='customer' && $product->stock>0 && Route::has('cart.store'))<form
+method="POST" action="{{ route('cart.store',$product) }}">@csrf<label>Jumlah<input class="input" style="max-width:120px" type="number" name="quantity" min="1" max="{{ $product->stock }}" value="1">
+</label>
+<button class="btn">Tambah ke Keranjang</button>
+</form>@elseif($product->stock===0)<p class="badge cancelled">Stok habis. Cek kembali nanti.</p>@endif @else<p>
+<a href="{{ route('login') }}">Login</a> untuk berbelanja.</p>@endauth</div>
 </div>
-</div>
-</div>
-
-@if($related->isNotEmpty())
-<h3>Produk Terkait</h3>
-<div class="grid">
-@foreach($related as $item)
-<div class="card">
-<div class="muted">{{ $item->sku }}</div>
-<h4><a href="{{ route('shop.show', $item) }}">{{ $item->name }}</a></h4>
-<div>Rp{{ number_format($item->price, 0, ',', '.') }}</div>
-</div>
-@endforeach
-</div>
-@endif
-@endsection
+</div>@endsection
