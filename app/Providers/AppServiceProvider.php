@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('pagination.default');
 
-        if ($this->app->environment('production')) {
+        if (!$this->app->environment('local')) {
             URL::forceScheme('https');
         }
     }
